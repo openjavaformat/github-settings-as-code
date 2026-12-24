@@ -41,6 +41,23 @@ The form requests 90 days. Rotate the token before it expires and update
 its selected repositories when adding or removing targets. Restrict write
 access to this repository to administrators trusted with all targets.
 
+## Set up openjavaformat-bot
+
+The GitHub App `openjavaformat-bot` opens the release followers' pull requests, turns on auto-merge and
+updates branches in the repositories listed in the `gh:bot-secrets` task of `mise.toml`.
+
+1. Run `mise run setup-bot` and press **Create GitHub App**. The form is filled in from the task. GitHub
+   reads it only at creation: change the permissions of an existing App in its settings, and here too.
+2. Save the **Client ID** in 1Password at `op://Private/open-java-format/GitHub/BOT_CLIENT_ID`.
+3. Press **Generate a private key**, attach the downloaded file to the same section as
+   `BOT_PRIVATE_KEY.pem`, and delete the download.
+4. Under **Install App**, install it on the listed repositories only.
+5. Run `mise run gh:bot-secrets`. In a new repository, activate its ruleset first: without one, auto-merge
+   merges at once.
+
+To rotate the key, repeat steps 3 and 5, then delete the old key in the App's settings. To add a
+repository, add it to the list and repeat steps 4 and 5.
+
 ## Review and apply changes
 
 The [Repository settings workflow](.github/workflows/settings.yml) checks

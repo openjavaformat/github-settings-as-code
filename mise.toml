@@ -48,3 +48,37 @@ token="$(op read "op://Private/open-java-format/GitHub/$name")"
 printf '%s' "$token" | gh secret set "$name" --repo "$repo" --env settings
 echo "✓ $name set (settings environment)"
 '''
+
+[tasks."gh:setup-bot"]
+alias = "setup-bot"
+description = "Open GitHub's form for the openjavaformat-bot GitHub App, filled in"
+quiet = true
+run = '''
+url='https://github.com/organizations/openjavaformat/settings/apps/new?name=openjavaformat-bot&url=https://github.com/openjavaformat&public=false&webhook_active=false&contents=write&pull_requests=write&workflows=write&checks=read'
+echo "$url"
+if [ "$(uname)" = Darwin ]; then open "$url"; else xdg-open "$url"; fi
+'''
+
+[tasks."gh:bot-secrets"]
+description = "Load the openjavaformat-bot credentials from 1Password into the repositories that use it"
+shell = "bash -c"
+quiet = true
+env = { NO_COLOR = "1" }
+run = '''
+set -euo pipefail
+repos=(docs)
+export GH_HOST=github.com
+id="$(op read "op://Private/open-java-format/GitHub/BOT_CLIENT_ID")"
+key="$(op read "op://Private/open-java-format/GitHub/BOT_PRIVATE_KEY.pem")"
+[[ $id == Iv* ]] || { echo "Expected the App's client ID in BOT_CLIENT_ID" >&2; exit 1; }
+[[ $key == "-----BEGIN "*"PRIVATE KEY-----"* ]] || { echo "Expected a private key in BOT_PRIVATE_KEY.pem" >&2; exit 1; }
+
+# Runs started by Dependabot read only the Dependabot store.
+for repo in "${repos[@]}"; do
+  for app in actions dependabot; do
+    printf '%s' "$id" | gh secret set BOT_CLIENT_ID --repo "openjavaformat/$repo" --app "$app"
+    printf '%s' "$key" | gh secret set BOT_PRIVATE_KEY --repo "openjavaformat/$repo" --app "$app"
+  done
+  echo "✓ $repo"
+done
+'''
