@@ -41,12 +41,10 @@ rulesets:
           required_status_checks:
             - context: build
               integration_id: 15368
+            - context: approve
+              integration_id: 15368
           strict_required_status_checks_policy: true
-    # GitHub Actions: the release followers push version bumps straight to main.
-    bypass_actors:
-      - actor_id: 15368
-        actor_type: Integration
-        bypass_mode: always
+    bypass_actors: []
 environments:
   - name: automation
     deployment_branch_policy:
