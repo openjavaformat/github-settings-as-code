@@ -1,0 +1,35 @@
+name: Repository settings
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check or apply settings for all managed repositories
+        type: choice
+        required: true
+        default: check
+        options:
+          - check
+          - apply
+
+permissions:
+  contents: read
+
+jobs:
+  settings:
+    if: github.ref == 'refs/heads/main'
+    environment: settings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Vivswan/github-settings-as-code@b481f5eb2daf651a4217ea17edfc091c4d2458ab # v3.2.0
+        with:
+          token: ${{ secrets.SETTINGS_TOKEN }}
+          repos-dir: .github/repos
+          mode: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'apply' && 'apply' || 'check' }}

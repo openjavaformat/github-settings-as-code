@@ -1,0 +1,50 @@
+[tasks."gh:bootstrap"]
+description = "Apply this repository's ruleset and settings environment with the local gh login"
+tools = { node = "24" }
+quiet = true
+run = '''
+set -eu
+GITHUB_TOKEN="$(gh auth token --hostname github.com)"
+export GITHUB_TOKEN
+npx --yes --ignore-scripts --package=@vivswan/github-settings-as-code@3.2.0 \
+  gsac apply --repository openjavaformat/github-settings-as-code \
+  --settings-file .github/repos/github-settings-as-code.yml --sections rulesets,environments
+'''
+
+[tasks."gh:setup-token"]
+alias = "setup-token"
+description = "Open GitHub's fine-grained token form for repository settings"
+quiet = true
+run = '''
+url='https://github.com/settings/personal-access-tokens/new?target_name=openjavaformat&name=ojf-settings&expires_in=90&administration=write&actions=read'
+echo "Select only these openjavaformat repositories with Administration read and write and Actions read:"
+for file in .github/repos/*.yml; do basename "$file" .yml; done
+echo "Save the token in op://Private/open-java-format/GitHub/SETTINGS_TOKEN, then run mise run gh:secrets."
+echo "$url"
+if [ "$(uname)" = Darwin ]; then open "$url"; else xdg-open "$url"; fi
+'''
+
+[tasks."gh:secrets"]
+description = "Load SETTINGS_TOKEN from 1Password into the main-only settings environment"
+shell = "bash -c"
+quiet = true
+env = { NO_COLOR = "1" }
+run = '''
+set -euo pipefail
+repo=openjavaformat/github-settings-as-code
+export GH_HOST=github.com
+env_path="repos/$repo/environments/settings"
+custom="$(gh api "$env_path" --jq '.deployment_branch_policy.custom_branch_policies')"
+main_only="$(gh api "$env_path/deployment-branch-policies" --jq '
+  .total_count == 1 and .branch_policies[0].type == "branch" and .branch_policies[0].name == "main"')"
+if [[ $custom != true || $main_only != true ]]; then
+  echo "Restrict the settings environment to the main branch with mise run gh:bootstrap first." >&2
+  exit 1
+fi
+
+name=SETTINGS_TOKEN
+token="$(op read "op://Private/open-java-format/GitHub/$name")"
+[[ $token == github_pat_?* ]] || { echo "Expected a fine-grained PAT in $name" >&2; exit 1; }
+printf '%s' "$token" | gh secret set "$name" --repo "$repo" --env settings
+echo "✓ $name set (settings environment)"
+'''
