@@ -30,11 +30,11 @@ rulesets:
             allowed_actors: []
             enabled: false
           require_code_owner_review: false
-          require_last_push_approval: true
+          require_last_push_approval: false
           required_approving_review_count: 1
           required_review_thread_resolution: true
           required_reviewers: []
-          require_extra_approval_for_unattributed_changes: true
+          require_extra_approval_for_unattributed_changes: false
       - type: required_signatures
       - type: required_status_checks
         parameters:
@@ -42,11 +42,10 @@ rulesets:
           required_status_checks:
             - context: build
               integration_id: 15368
+            - context: approve
+              integration_id: 15368
           strict_required_status_checks_policy: true
-    bypass_actors:
-      - actor_id: 214171
-        actor_type: User
-        bypass_mode: always
+    bypass_actors: []
   - name: Default branch
     target: branch
     enforcement: active
