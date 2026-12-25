@@ -44,7 +44,4 @@ rulesets:
             - context: approve
               integration_id: 15368
           strict_required_status_checks_policy: true
-    bypass_actors:
-      - actor_id: 214171
-        actor_type: User
-        bypass_mode: always
+    bypass_actors: []
