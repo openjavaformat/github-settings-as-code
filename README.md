@@ -52,8 +52,9 @@ updates branches in the repositories listed in the `gh:bot-secrets` task of `mis
 3. Press **Generate a private key**, attach the downloaded file to the same section as
    `BOT_PRIVATE_KEY.pem`, and delete the download.
 4. Under **Install App**, install it on the listed repositories only.
-5. Run `mise run gh:bot-secrets`. In a new repository, activate its ruleset first: without one, auto-merge
-   merges at once.
+5. In a new repository, first [apply its settings file](#review-and-apply-changes): auto-merge waits only
+   for what the ruleset requires. Do not just enable a ruleset on GitHub, its rules can be out of date.
+   Then run `mise run gh:bot-secrets`.
 
 To rotate the key, repeat steps 3 and 5, then delete the old key in the App's settings. To add a
 repository, add it to the list and repeat steps 4 and 5.
