@@ -66,7 +66,7 @@ quiet = true
 env = { NO_COLOR = "1" }
 run = '''
 set -euo pipefail
-repos=(docs fmt-maven-plugin open-java-format-action homebrew-tap scoop-bucket apt)
+repos=(docs open-java-format fmt-maven-plugin open-java-format-action homebrew-tap scoop-bucket apt)
 export GH_HOST=github.com
 id="$(op read "op://Private/open-java-format/GitHub/BOT_CLIENT_ID")"
 key="$(op read "op://Private/open-java-format/GitHub/BOT_PRIVATE_KEY.pem")"
